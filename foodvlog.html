@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flavour Lab — Food & Vlog</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F5F0E8;
+    --deep: #1A1208;
+    --rust: #C94E2C;
+    --gold: #E8A830;
+    --sage: #4A6741;
+    --warm-white: #FAF8F3;
+    --text: #2A1F10;
+    --muted: #7A6855;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--rust);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, background 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--rust);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    opacity: 0.6;
+  }
+  body:has(a:hover) .cursor { transform: translate(-50%, -50%) scale(2.5); background: var(--gold); }
+  body:has(a:hover) .cursor-ring { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+
+  /* NAVBAR */
+  nav {
+    position: fixed;
+    top: 0; width: 100%;
+    z-index: 100;
+    padding: 1.2rem 5vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    mix-blend-mode: normal;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(245,240,232,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201,78,44,0.15);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.12em;
+    color: var(--rust);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    position: relative;
+    font-weight: 500;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1.5px;
+    background: var(--rust);
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    padding: 8rem 4vw 4rem 6vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 6vw, 6.5rem);
+    line-height: 0.95;
+    font-weight: 900;
+    color: var(--deep);
+    margin-bottom: 2rem;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 0.9s 0.35s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--rust);
+  }
+
+  .hero-desc {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--muted);
+    max-width: 380px;
+    margin-bottom: 3rem;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.9s 0.55s forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .btn-primary {
+    background: var(--rust);
+    color: white;
+    border: none;
+    padding: 1rem 2.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.35s;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--deep);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 1rem 2.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.35s;
+  }
+  .btn-outline:hover {
+    background: var(--text);
+    color: var(--cream);
+  }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-img-wrap {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
+  }
+
+  .hero-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 8s ease;
+  }
+  .hero-img-wrap:hover img { transform: scale(1.05); }
+
+  .hero-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(245,240,232,0.3) 0%, transparent 40%);
+    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
+  }
+
+  .hero-badge {
+    position: absolute;
+    bottom: 3rem; left: 3rem;
+    background: var(--gold);
+    color: var(--deep);
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    line-height: 1.1;
+    animation: spin 18s linear infinite;
+    z-index: 3;
+  }
+  .hero-badge .big { font-size: 1.8rem; line-height: 1; }
+
+  /* TICKER */
+  .ticker {
+    background: var(--rust);
+    color: white;
+    padding: 0.85rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ticker-track {
+    display: inline-flex;
+    gap: 0;
+    animation: ticker 22s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.2em;
+    padding: 0 2.5rem;
+  }
+  .ticker-dot {
+    color: var(--gold);
+    padding: 0 0.3rem;
+  }
+
+  /* SECTION WRAPPER */
+  section { padding: 7rem 6vw; }
+
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 2.5rem; height: 1px;
+    background: var(--rust);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 4rem;
+    color: var(--deep);
+  }
+
+  /* FEATURED POSTS */
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.5rem;
+  }
+
+  .post-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--warm-white);
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    group: true;
+  }
+
+  .post-card:first-child { grid-row: 1 / 3; }
+
+  .post-card-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+  }
+  .post-card:first-child .post-card-img { aspect-ratio: 3/4; height: 100%; }
+
+  .post-card-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    display: block;
+  }
+  .post-card:hover .post-card-img img { transform: scale(1.06); }
+
+  .post-card-body {
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .post-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--rust);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .post-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--deep);
+    margin-bottom: 0.7rem;
+    transition: color 0.25s;
+  }
+  .post-card:first-child .post-title { font-size: 1.8rem; }
+  .post-card:hover .post-title { color: var(--rust); }
+
+  .post-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .post-arrow {
+    position: absolute;
+    bottom: 1.5rem; right: 1.5rem;
+    width: 38px; height: 38px;
+    border: 1.5px solid var(--text);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transform: rotate(0deg);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+  }
+  .post-card:hover .post-arrow {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: white;
+    transform: rotate(-45deg);
+  }
+
+  /* RECIPE STRIP */
+  .recipes-bg {
+    background: var(--deep);
+    color: var(--cream);
+    padding: 7rem 6vw;
+  }
+
+  .recipes-bg .section-label { color: var(--gold); }
+  .recipes-bg .section-label::before { background: var(--gold); }
+  .recipes-bg .section-title { color: var(--cream); }
+
+  .recipe-strip {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 1rem;
+    cursor: grab;
+  }
+  .recipe-strip::-webkit-scrollbar { display: none; }
+  .recipe-strip:active { cursor: grabbing; }
+
+  .recipe-card {
+    min-width: 260px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(245,240,232,0.08);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s;
+  }
+  .recipe-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+  }
+
+  .recipe-card-img {
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+  }
+  .recipe-card-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+    filter: brightness(0.85);
+  }
+  .recipe-card:hover .recipe-card-img img {
+    transform: scale(1.08);
+    filter: brightness(1);
+  }
+
+  .recipe-card-time {
+    position: absolute;
+    top: 0.8rem; right: 0.8rem;
+    background: var(--gold);
+    color: var(--deep);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .recipe-card-body {
+    padding: 1.2rem;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .recipe-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: var(--cream);
+    transition: color 0.25s;
+  }
+  .recipe-card:hover .recipe-name { color: var(--gold); }
+
+  .recipe-tags {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-top: 0.8rem;
+  }
+  .recipe-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid rgba(245,240,232,0.2);
+    color: rgba(245,240,232,0.5);
+  }
+
+  /* VLOG SECTION */
+  .vlog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .vlog-card {
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .vlog-thumb {
+    position: relative;
+    aspect-ratio: 16/10;
+    overflow: hidden;
+    background: var(--deep);
+  }
+  .vlog-thumb img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: all 0.6s ease;
+    opacity: 0.85;
+  }
+  .vlog-card:hover .vlog-thumb img {
+    transform: scale(1.05);
+    opacity: 0.5;
+  }
+
+  .vlog-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .play-btn {
+    width: 54px; height: 54px;
+    border: 2px solid white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: white;
+    transform: scale(0.7);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background: rgba(201,78,44,0.6);
+  }
+  .vlog-card:hover .play-btn {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .vlog-duration {
+    position: absolute;
+    bottom: 0.7rem; right: 0.8rem;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .vlog-info { padding: 1rem 0; }
+  .vlog-ep {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 0.4rem;
+  }
+  .vlog-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--deep);
+    margin-bottom: 0.4rem;
+    transition: color 0.25s;
+  }
+  .vlog-card:hover .vlog-title { color: var(--rust); }
+  .vlog-date { font-size: 0.72rem; color: var(--muted); }
+
+  /* NEWSLETTER */
+  .newsletter {
+    background: var(--rust);
+    color: white;
+    text-align: center;
+    padding: 6rem 6vw;
+    position: relative;
+    overflow: hidden;
+  }
+  .newsletter::before {
+    content: 'EAT';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28vw;
+    color: rgba(255,255,255,0.04);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .newsletter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .newsletter-desc {
+    font-size: 1rem;
+    opacity: 0.8;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+  .newsletter-form {
+    display: flex;
+    gap: 0;
+    max-width: 500px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .newsletter-form input {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    border-bottom: 1.5px solid rgba(255,255,255,0.3);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .newsletter-form input::placeholder { color: rgba(255,255,255,0.55); }
+  .newsletter-form input:focus {
+    background: rgba(255,255,255,0.22);
+    border-color: white;
+  }
+  .newsletter-form button {
+    background: var(--deep);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.3s;
+    font-weight: 500;
+  }
+  .newsletter-form button:hover { background: var(--gold); color: var(--deep); }
+
+  /* FOOTER */
+  footer {
+    background: var(--deep);
+    color: var(--cream);
+    padding: 3rem 6vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+  .footer-copy { font-size: 0.75rem; color: rgba(245,240,232,0.4); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.75s ease, transform 0.75s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes ticker {
+    to { transform: translateX(-50%); }
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--rust);
+    z-index: 200;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<nav id="navbar">
+  <a href="#" class="nav-logo">Flavour Lab</a>
+  <ul class="nav-links">
+    <li><a href="#posts">Journal</a></li>
+    <li><a href="#recipes">Recipes</a></li>
+    <li><a href="#vlogs">Vlogs</a></li>
+    <li><a href="#newsletter">Subscribe</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Food · Travel · Life</p>
+    <h1 class="hero-title">Eat<br><em>Deeply,</em><br>Live Well.</h1>
+    <p class="hero-desc">A slow food journal exploring the connection between ingredients, culture, and memory — one recipe at a time.</p>
+    <div class="hero-cta">
+      <a href="#recipes" class="btn-primary"><span>Explore Recipes</span></a>
+      <a href="#vlogs" class="btn-outline">Watch Vlogs</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900&auto=format&fit=crop" alt="Beautiful plated food">
+      <div class="hero-img-overlay"></div>
+    </div>
+    <div class="hero-badge">
+      <span class="big">52</span>
+      <span>recipes</span>
+      <span>this year</span>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">HANDMADE PASTA <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">STREET FOOD DIARIES <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">FERMENTATION LABS <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">SPICE ROUTES <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">FARM TO TABLE <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">SEASONAL COOKING <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">HANDMADE PASTA <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">STREET FOOD DIARIES <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">FERMENTATION LABS <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">SPICE ROUTES <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">FARM TO TABLE <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">SEASONAL COOKING <span class="ticker-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- BLOG POSTS -->
+<section id="posts">
+  <div class="section-label reveal">Latest Journal</div>
+  <h2 class="section-title reveal reveal-delay-1">Stories from<br><em style="font-style:italic; color:var(--rust);">the Kitchen</em></h2>
+
+  <div class="featured-grid">
+    <a href="#" class="post-card reveal">
+      <div class="post-card-img">
+        <img src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=800&auto=format&fit=crop" alt="Ramen Bowl">
+      </div>
+      <div class="post-card-body">
+        <span class="post-tag">Deep Dive · 8 min read</span>
+        <h3 class="post-title">The Art of the Perfect Ramen Broth: 48 Hours in a Tokyo Kitchen</h3>
+        <div class="post-meta">
+          <span>May 14, 2026</span>
+          <span>·</span>
+          <span>Hiroshi Tanaka</span>
+        </div>
+        <div class="post-arrow">→</div>
+      </div>
+    </a>
+
+    <a href="#" class="post-card reveal reveal-delay-1">
+      <div class="post-card-img">
+        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&auto=format&fit=crop" alt="Pizza">
+      </div>
+      <div class="post-card-body">
+        <span class="post-tag">Recipe · 5 min read</span>
+        <h3 class="post-title">Neapolitan Pizza at Home</h3>
+        <div class="post-meta"><span>May 9, 2026</span></div>
+        <div class="post-arrow">→</div>
+      </div>
+    </a>
+
+    <a href="#" class="post-card reveal reveal-delay-2">
+      <div class="post-card-img">
+        <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&auto=format&fit=crop" alt="Dessert">
+      </div>
+      <div class="post-card-body">
+        <span class="post-tag">Travel · 6 min read</span>
+        <h3 class="post-title">Lisbon's Hidden Pastry Scene</h3>
+        <div class="post-meta"><span>April 28, 2026</span></div>
+        <div class="post-arrow">→</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- RECIPES STRIP -->
+<div class="recipes-bg" id="recipes">
+  <section style="padding:0">
+    <div class="section-label reveal">Recipe Collection</div>
+    <h2 class="section-title reveal reveal-delay-1">Cook Something<br><em style="font-style:italic; color:var(--gold);">Extraordinary</em></h2>
+    <div class="recipe-strip" id="recipeStrip">
+      <a href="#" class="recipe-card">
+        <div class="recipe-card-img">
+          <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=400&auto=format&fit=crop" alt="Pasta">
+          <span class="recipe-card-time">40 min</span>
+        </div>
+        <div class="recipe-card-body">
+          <p class="recipe-name">Cacio e Pepe Perfetta</p>
+          <p style="font-size:0.78rem; color:rgba(245,240,232,0.55);">Classic Roman pasta, no shortcuts.</p>
+          <div class="recipe-tags">
+            <span class="recipe-tag">Italian</span>
+            <span class="recipe-tag">Pasta</span>
+            <span class="recipe-tag">Easy</span>
+          </div>
+        </div>
+      </a>
+      <a href="#" class="recipe-card">
+        <div class="recipe-card-img">
+          <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&auto=format&fit=crop" alt="Grilled">
+          <span class="recipe-card-time">55 min</span>
+        </div>
+        <div class="recipe-card-body">
+          <p class="recipe-name">Miso-Glazed Black Cod</p>
+          <p style="font-size:0.78rem; color:rgba(245,240,232,0.55);">Inspired by Nobu's famous dish.</p>
+          <div class="recipe-tags">
+            <span class="recipe-tag">Japanese</span>
+            <span class="recipe-tag">Seafood</span>
+          </div>
+        </div>
+      </a>
+      <a href="#" class="recipe-card">
+        <div class="recipe-card-img">
+          <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&auto=format&fit=crop" alt="Salad">
+          <span class="recipe-card-time">20 min</span>
+        </div>
+        <div class="recipe-card-body">
+          <p class="recipe-name">Roasted Beet & Walnut Salad</p>
+          <p style="font-size:0.78rem; color:rgba(245,240,232,0.55);">Earthy, sweet, and tangy.</p>
+          <div class="recipe-tags">
+            <span class="recipe-tag">Vegan</span>
+            <span class="recipe-tag">Salad</span>
+            <span class="recipe-tag">Quick</span>
+          </div>
+        </div>
+      </a>
+      <a href="#" class="recipe-card">
+        <div class="recipe-card-img">
+          <img src="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=400&auto=format&fit=crop" alt="Burger">
+          <span class="recipe-card-time">35 min</span>
+        </div>
+        <div class="recipe-card-body">
+          <p class="recipe-name">Smash Burger with Herb Mayo</p>
+          <p style="font-size:0.78rem; color:rgba(245,240,232,0.55);">The crispiest crust. Period.</p>
+          <div class="recipe-tags">
+            <span class="recipe-tag">American</span>
+            <span class="recipe-tag">Comfort</span>
+          </div>
+        </div>
+      </a>
+      <a href="#" class="recipe-card">
+        <div class="recipe-card-img">
+          <img src="https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&auto=format&fit=crop" alt="Sushi">
+          <span class="recipe-card-time">90 min</span>
+        </div>
+        <div class="recipe-card-body">
+          <p class="recipe-name">Homemade Sushi Rolls</p>
+          <p style="font-size:0.78rem; color:rgba(245,240,232,0.55);">From rice to roll, step by step.</p>
+          <div class="recipe-tags">
+            <span class="recipe-tag">Japanese</span>
+            <span class="recipe-tag">Advanced</span>
+          </div>
+        </div>
+      </a>
+    </div>
+    <p style="font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(245,240,232,0.3); margin-top:1rem; text-align:right;">← drag to scroll →</p>
+  </section>
+</div>
+
+<!-- VLOGS -->
+<section id="vlogs">
+  <div class="section-label reveal">Video Journal</div>
+  <h2 class="section-title reveal reveal-delay-1">Watch Me <em style="font-style:italic; color:var(--rust);">Cook & Wander</em></h2>
+
+  <div class="vlog-grid">
+    <a href="#" class="vlog-card reveal">
+      <div class="vlog-thumb">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&auto=format&fit=crop" alt="Restaurant">
+        <div class="vlog-play"><div class="play-btn">▶</div></div>
+        <span class="vlog-duration">14:22</span>
+      </div>
+      <div class="vlog-info">
+        <p class="vlog-ep">Episode 12</p>
+        <h3 class="vlog-title">72 Hours in Bologna — Eating My Way Through the Fat City</h3>
+        <p class="vlog-date">May 15, 2026</p>
+      </div>
+    </a>
+    <a href="#" class="vlog-card reveal reveal-delay-1">
+      <div class="vlog-thumb">
+        <img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=600&auto=format&fit=crop" alt="Cooking">
+        <div class="vlog-play"><div class="play-btn">▶</div></div>
+        <span class="vlog-duration">09:48</span>
+      </div>
+      <div class="vlog-info">
+        <p class="vlog-ep">Episode 11</p>
+        <h3 class="vlog-title">What I Eat in a Week: Seasonal, Local, Real</h3>
+        <p class="vlog-date">May 7, 2026</p>
+      </div>
+    </a>
+    <a href="#" class="vlog-card reveal reveal-delay-2">
+      <div class="vlog-thumb">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&auto=format&fit=crop" alt="Food">
+        <div class="vlog-play"><div class="play-btn">▶</div></div>
+        <span class="vlog-duration">18:05</span>
+      </div>
+      <div class="vlog-info">
+        <p class="vlog-ep">Episode 10</p>
+        <h3 class="vlog-title">Night Market Adventures: Bangkok Street Food Guide</h3>
+        <p class="vlog-date">April 30, 2026</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter" id="newsletter">
+  <h2 class="newsletter-title reveal">Never Miss a Recipe.</h2>
+  <p class="newsletter-desc reveal reveal-delay-1">Weekly stories, seasonal recipes, and behind-the-scenes kitchen notes.</p>
+  <form class="newsletter-form reveal reveal-delay-2" onsubmit="return false;">
+    <input type="email" placeholder="your@email.com">
+    <button type="submit">Subscribe</button>
+  </form>
+</div>
+
+<footer>
+  <div class="footer-logo">Flavour Lab</div>
+  <div class="footer-links">
+    <a href="#">Instagram</a>
+    <a href="#">YouTube</a>
+    <a href="#">Pinterest</a>
+  </div>
+  <p class="footer-copy">© 2026 Flavour Lab</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 80);
+  });
+
+  // Scroll progress
+  const bar = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const pct = (scrollY / (document.body.scrollHeight - innerHeight)) * 100;
+    bar.style.width = pct + '%';
+  });
+
+  // Navbar scroll
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Drag to scroll (recipe strip)
+  const strip = document.getElementById('recipeStrip');
+  let isDown = false, startX, scrollLeft;
+  strip.addEventListener('mousedown', e => {
+    isDown = true; startX = e.pageX - strip.offsetLeft; scrollLeft = strip.scrollLeft;
+  });
+  strip.addEventListener('mouseleave', () => isDown = false);
+  strip.addEventListener('mouseup', () => isDown = false);
+  strip.addEventListener('mousemove', e => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - strip.offsetLeft;
+    strip.scrollLeft = scrollLeft - (x - startX) * 1.5;
+  });
+</script>
+</body>
+</html>
